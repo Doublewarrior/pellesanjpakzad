@@ -1,0 +1,121 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پله پاکزاد</title><style>
+:root{--bg:#e8eef2;--card:#fff;--ink:#14324a;--mut:#5a7184;--acc:#f2b705;--line:#c5d3dd;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e2233;--card:#163149;--ink:#eaf2f8;--mut:#9fb6c8;--line:#2d4d68;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
+header{background:#14324a;color:#fff;padding:14px 16px;border-bottom:5px solid var(--acc)}h1{margin:0;font-size:21px}
+nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:12px;border:0;background:none;color:var(--mut);font:inherit;border-bottom:4px solid transparent}
+nav .on{color:var(--ink);font-weight:bold;border-color:var(--acc)}
+main{max-width:640px;margin:auto;padding:12px}.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+[hidden]{display:none!important}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:13px;color:var(--mut)}
+input,select{width:100%;padding:8px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid var(--line)}td+td{text-align:left;font-weight:bold}
+h2{font-size:16px;margin:0 0 8px}svg{width:100%;max-height:360px;direction:ltr}.w{color:#c2410c}.ok{color:#15803d}
+header{border-radius:0 0 18px 18px;background:linear-gradient(135deg,#14324a,#245b80)!important}
+nav{margin:10px;border-radius:14px;overflow:hidden;z-index:2}nav .on{background:#f2b70522}
+.box{border-radius:16px;box-shadow:0 3px 10px #14324a14}input,select{border-radius:10px;min-height:42px}
+button.b{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:bold;background:#f2b705;color:#14324a}
+button.q{background:var(--bg);color:var(--ink)}.row{display:flex;gap:8px;margin-top:8px}.row b{flex:1}
+.dw{background:linear-gradient(#8883 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,#8883 1px,transparent 1px) 0 0/20px 20px}
+#rep{display:none}@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#444;--line:#bbb}header,nav,main{display:none}#rep{display:block}.box{box-shadow:none;break-inside:avoid}}
+</style></head><body><header><h1>پله پاکزاد</h1>محاسبهٔ پله، پله‌گرد و مصالح</header>
+<nav id="nav"></nav><main><div class="box" id="prj"></div><div class="box g" id="form"></div><div id="out"></div></main><div id="rep"></div>
+<script>
+const F={
+s:[['H','ارتفاع کف تا کف (cm)',320],['r','ارتفاع پلهٔ دلخواه (cm)',17.5],['T','کف‌پله (خالی = خودکار)',''],['W','عرض پله (cm)',120],['type','شکل',[['1','مستقیم'],['2','دو بازو (L یا U)'],['3','سه بازو']]],['t','ضخامت دال (cm)',15],['hc','ارتفاع سرگیر (cm)',205]],
+p:[['H','ارتفاع کف تا کف (cm)',300],['r','ارتفاع پلهٔ دلخواه (cm)',18],['D','قطر خارجی (cm)',200],['d','قطر ستون وسط (cm)',11],['A','چرخش کل (درجه)',360],['k','ضخامت ورق کف‌پله (mm)',4],['pt','ضخامت لولهٔ ستون (mm)',5],['hc','ارتفاع سرگیر (cm)',205],['st','ضخامت سقف (cm)',25]],
+m:[['fy','فاصلهٔ میلگرد اصلی (cm)',15],['dm','قطر میلگرد اصلی (mm)',14],['fx','فاصلهٔ میلگرد حرارتی (cm)',25],['ds','قطر میلگرد حرارتی (mm)',10],['pc','قیمت بتن هر m³',0],['pb','قیمت میلگرد هر kg',0],['ps','قیمت سنگ هر m²',0],['ph','قیمت نرده هر متر',0]]};
+const V={};for(const k in F)for(const [id,,v] of F[k])V[k+id]=Array.isArray(v)?v[0][0]:v;
+try{Object.assign(V,JSON.parse(localStorage.pelle||'{}'))}catch(e){}
+let tab='h';
+const num=x=>parseFloat(String(x).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫\/]/,'.'))||0;
+const f=(x,d=1)=>x.toLocaleString('fa-IR',{maximumFractionDigits:d});
+const box=(t,rows)=>`<div class="box"><h2>${t}</h2><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>`;
+const checks=l=>`<div class="box"><h2>کنترل ابعاد</h2>${l.map(([ok,t])=>`<div class="${ok?'ok':'w'}">${ok?'✓':'⚠'} ${t}</div>`).join('')}</div>`;
+const g=(k,id)=>num(V[k+id]);
+function straight(){
+ const H=g('s','H'),W=g('s','W'),t=g('s','t'),fl=g('s','type'),n=Math.ceil(H/g('s','r')-1e-9);
+ if(!(H>0&&W>0&&t>0&&g('s','r')>0&&n>=2*fl&&n<200))return null;
+ const R=H/n,T=g('s','T')||63.5-2*R,per=Math.floor(n/fl),parts=[...Array(fl)].map((_,i)=>per+(i<n%fl?1:0));
+ if(T<=0)return null;
+ const treads=n-fl,run=treads*T,ang=Math.atan(R/T),slope=parts.reduce((a,m)=>a+Math.hypot((m-1)*T,m*R),0),land=fl-1;
+ const landA=land*W*W/1e4;
+ const vol=(slope*W*t+treads*R*T/2*W)/1e6+landA*t/100;
+ return{H,W,R,T,n,parts,treads,run,ang,slope,vol,landA}}
+function calcS(){const s=straight();if(!s)return'<div class="box w">ورودی‌ها را بررسی کنید.</div>';
+ const{R,T,n,W}=s,q=2*R+T;
+ return box('نتایج',[['تعداد ارتفاع (قدم)',f(n)],['ارتفاع هر پله',f(R,2)+' cm'],['کف‌پله',f(T,2)+' cm'],['تعداد کف‌پله',f(s.treads)],['پله در هر بازو',s.parts.map(a=>f(a)).join(' + ')],['زاویهٔ شیب',f(s.ang*180/Math.PI)+'°'],['مجموع طول افقی بازوها',f(s.run/100,2)+' m'],['مجموع طول مورب',f(s.slope/100,2)+' m'],['پاگرد (مربعی به عرض پله)',f(s.parts.length-1)]])
+ +side(s)+plan(s)
+ +checks([[R<=18,'ارتفاع پله حداکثر ۱۸'],[T>=28,'کف‌پله حداقل ۲۸'],[q>=62&&q<=65,'رابطهٔ راحتی 2h+b = '+f(q)+' (مطلوب ۶۳ تا ۶۴)'],[W>=110,'عرض حداقل ۱۱۰ (ساختمان عمومی مسکونی)'],[Math.max(...s.parts)<=12,'حداکثر ۱۲ ارتفاع در هر بازو']])}
+function calcP(){
+ const H=g('p','H'),D=g('p','D'),d=g('p','d'),A=g('p','A'),n=Math.ceil(H/g('p','r')-1e-9);
+ if(!(H>0&&d>0&&D>d&&A>0&&g('p','r')>0&&n>1&&n<200&&A/n<90))return'<div class="box w">ورودی‌ها را بررسی کنید.</div>';
+ const R=H/n,th=A/n*Math.PI/180,Ro=D/2,ri=d/2,W=Ro-ri,rw=ri+W*2/3,T=rw*th,head=R*360/(A/n)-R-g('p','k')/10;
+ const area=th/2*(Ro*Ro-ri*ri)/1e4,plate=area*g('p','k')*7.85*n,tp=g('p','pt')/10,pipe=Math.PI*(d-tp)*tp*(H+100)*.00785,rail=Math.hypot(Ro*th*n,H)/100;
+ const P=(r,a)=>`${r*Math.cos(a)} ${r*Math.sin(a)}`;
+ let sv='';for(let i=0;i<Math.min(n,Math.ceil(2*Math.PI/th));i++){const a=i*th,b=a+th;sv+=`<path d="M${P(ri,a)}L${P(Ro,a)}A${Ro} ${Ro} 0 0 1 ${P(Ro,b)}L${P(ri,b)}Z" fill="#f2b70533" stroke="currentColor" stroke-width="${D/250}"/><text x="${rw*Math.cos(a+th/2)}" y="${rw*Math.sin(a+th/2)}" font-size="${D/28}" fill="currentColor" text-anchor="middle">${i+1}</text>`}
+ const S=g('p','hc')||205,st=g('p','st')||25,a0=((H-st-S)/R-1)*th,a1=Math.max(a0,0),ex=Ro*Math.cos(a1),ey=Ro*Math.sin(a1);
+ sv+=`<path d="M0 0L${ex} ${ey}" stroke="#dc2626" stroke-width="${D/80}" stroke-dasharray="${D/25} ${D/60}"/>`;
+ const open=a0<=0?'کل مسیر باید باز باشد':a0>=(n-1)*th?'محدودیتی ندارد':'از زاویهٔ '+f(a0*180/Math.PI)+'° (پلهٔ '+f(Math.floor(a0/th)+1)+')';
+ return box('خط سرگیر',[['شروع بازشوی سقف',open]])+box('هندسهٔ پله‌گرد',[['تعداد ارتفاع',f(n)],['ارتفاع هر پله',f(R,2)+' cm'],['زاویهٔ هر پله',f(A/n,2)+'°'],['عرض مفید پله',f(W)+' cm'],['کف‌پله در خط مسیر (⅔ عرض)',f(T)+' cm'],['ارتفاع سرگیر تقریبی',A>360||n*A/n>=360?f(head)+' cm':'بدون دور کامل']])
+ +box('الگوی برش هر پله',[['طول لبهٔ شعاعی',f(W)+' cm'],['قوس بیرونی',f(Ro*th)+' cm'],['وتر بیرونی',f(2*Ro*Math.sin(th/2))+' cm'],['قوس داخلی',f(ri*th)+' cm'],['مساحت هر پله',f(area,3)+' m²']])
+ +box('متریال فلزی (بدون پرتی)',[['وزن ورق کل کف‌پله‌ها',f(plate)+' kg'],['طول ستون (با ۱ متر جان‌پناه)',f((H+100)/100,2)+' m'],['وزن ستون',f(pipe)+' kg'],['طول دست‌انداز مارپیچ',f(rail,2)+' m']])
+ +`<div class="box"><h2>پلان (یک دور) — قطر ${f(D)} cm</h2><svg class="dw" viewBox="${-Ro-5} ${-Ro-5} ${D+10} ${D+10}">${sv}<circle r="${ri}" fill="currentColor"/></svg></div>`
+ +spiralSide(n,R,T,H,S,st)+piece(ri,Ro,th)
+ +checks([[R<=20,'ارتفاع پله حداکثر ۲۰'],[T>=23,'کف‌پله در خط مسیر حداقل ۲۳'],[W>=70,'عرض مفید حداقل ۷۰'],[A<360||head>=S,'سرگیر بین دو دور حداقل '+f(S)]])}
+function calcM(){const s=straight();if(!s)return'<div class="box w">ابعاد برگهٔ «پله» را بررسی کنید.</div>';
+ const fy=g('m','fy'),fx=g('m','fx');if(!(fy>0&&fx>0))return'<div class="box w">فاصلهٔ میلگردها را وارد کنید.</div>';
+ const L=s.slope/100,w=s.W/100,kg=d=>d*d/162;
+ const main=(Math.ceil(s.W/fy)+1)*L*1.1*kg(g('m','dm')),sec=(Math.ceil(s.slope/fx)+1)*w*1.1*kg(g('m','ds'));
+ const stone=(s.treads*(s.T+3)+s.n*s.R)*s.W/1e4+s.landA,rail=L+(s.parts.length-1)*w;
+ const c=[s.vol*g('m','pc'),(main+sec)*g('m','pb'),stone*g('m','ps'),rail*g('m','ph')];
+ return box('برآورد پلهٔ بتنی',[['حجم بتن (دال + پله + پاگرد)',f(s.vol,2)+' m³'],['میلگرد اصلی بازوها',f(main)+' kg'],['میلگرد حرارتی بازوها',f(sec)+' kg'],['سنگ کف و پیشانی',f(stone,2)+' m²'],['طول نرده',f(rail,2)+' m']])
+ +box('هزینه (واحد پول ورودی شما)',[['بتن',f(c[0],0)],['میلگرد',f(c[1],0)],['سنگ',f(c[2],0)],['نرده',f(c[3],0)],['جمع',f(c[0]+c[1]+c[2]+c[3],0)]])}
+
+// dimension line with label
+function dim(x1,y1,x2,y2,t,z){const a=Math.atan2(y2-y1,x2-x1),tx=-Math.sin(a)*z*.4,ty=Math.cos(a)*z*.4,mx=(x1+x2)/2,my=(y1+y2)/2;let d=a*180/Math.PI;if(d>90||d<=-90)d+=180;
+ return`<path d="M${x1} ${y1}L${x2} ${y2}M${x1-tx} ${y1-ty}l${2*tx} ${2*ty}M${x2-tx} ${y2-ty}l${2*tx} ${2*ty}" stroke="#d97706" stroke-width="${z/12}" fill="none"/><text transform="translate(${mx} ${my}) rotate(${d})" dy="${-z*.3}" font-size="${z}" fill="currentColor" text-anchor="middle">${t}</text>`}
+const draw=(title,vb,body)=>`<div class="box"><h2>${title}</h2><svg class="dw" viewBox="${vb}">${body}</svg></div>`;
+function side(s){const m=s.parts[0],R=s.R,T=s.T,L=(m-1)*T,h=m*R,z=Math.max(L,h)/24;let p='M0 0';
+ for(let i=0;i<m;i++){p+=`V${-(i+1)*R}`;if(i<m-1)p+=`H${(i+1)*T}`}
+ const off=g('s','t')/Math.cos(s.ang),S=g('s','hc')||205,top=h+S+z*3,mid=L/2,line=-R-S-mid*R/T;
+ return draw('نمای جانبی بازوی اول (cm)',`${-z*5} ${-top} ${L+z*10} ${top+z*5+off}`,`<path d="${p}L${L} ${-h+R+off}L${T} ${off}H0Z" fill="#f2b70533" stroke="currentColor" stroke-width="${z/10}"/>`
+ +`<path d="M0 ${-R-S}L${L} ${-h-S}" stroke="#dc2626" stroke-width="${z/6}" stroke-dasharray="${z} ${z/2}" fill="none"/><text transform="translate(${mid} ${line}) rotate(${-s.ang*180/Math.PI})" dy="${-z/2}" font-size="${z}" fill="#dc2626" text-anchor="middle" direction="rtl">خط سرگیر</text>`
+ +dim(mid,-R-mid*R/T,mid,line,f(S),z)+dim(0,off+z*2,L,off+z*2,'طول افقی '+f(L),z)+dim(-z*2,0,-z*2,-h,'ارتفاع '+f(h),z)+dim(0,-R-z,T,-R-z,f(T),z*.8)+dim(T+z,-R,T+z,-2*R,f(R),z*.8))}
+function plan(s){const m=s.parts[0],L=(m-1)*s.T,W=s.W,z=Math.max(L,W)/24;let l='';for(let i=1;i<m-1;i++)l+=`M${i*s.T} 0V${W}`;
+ return draw('پلان بازوی اول (cm)',`${-z*4} ${-z*4} ${L+z*8} ${W+z*8}`,`<path d="M0 0H${L}V${W}H0Z${l}M${z} ${W/2}H${L-z}l${-z} ${-z/2}m${z} ${z/2}l${-z} ${z/2}" fill="none" stroke="currentColor" stroke-width="${z/10}"/>`+dim(0,-z*1.5,L,-z*1.5,f(L),z)+dim(-z*1.5,W,-z*1.5,0,'عرض '+f(W),z))}
+function piece(ri,Ro,th){const c=Math.cos(th/2),n=Math.sin(th/2),z=Ro/18,P=r=>[r*c,r*n],[a,b]=P(ri),[x,y]=P(Ro);
+ const tx=(t,px,py,col)=>`<text x="${px}" y="${py}" font-size="${z}" fill="${col||'currentColor'}" text-anchor="middle" direction="rtl">${t}</text>`;
+ const inner=`M${a} ${-b}A${ri} ${ri} 0 0 1 ${a} ${b}`,H=y+z*6;
+ return draw('الگوی برش یک پله (cm)',`${-z*11} ${-H} ${Ro+z*19} ${2*H}`,`<path d="M${a} ${-b}L${x} ${-y}A${Ro} ${Ro} 0 0 1 ${x} ${y}L${a} ${b}A${ri} ${ri} 0 0 0 ${a} ${-b}Z" fill="#f2b70533" stroke="currentColor" stroke-width="${z/10}"/>`
+ +`<path d="${inner}" fill="none" stroke="#dc2626" stroke-width="${z/3}"/><path d="M${ri} 0L${-z*3} ${z*2.5}" stroke="#dc2626" stroke-width="${z/10}"/>`
+ +tx('قوس داخلی '+f(ri*th),-z*5,z*4,'#dc2626')+tx('وتر داخلی '+f(2*ri*n),-z*5,z*5.6,'#dc2626')
+ +tx('قوس بیرونی '+f(Ro*th),Ro+z*3.5,z*.3)+dim(a,b+z*2,x,y+z*2,f(Ro-ri),z)+dim(x-z,-y-z*2.5,x+z,-y-z*2.5,'',z/2)+tx('وتر بیرونی '+f(2*Ro*n),x-z*2,-y-z*3.5))}
+function spiralSide(n,R,T,H,S,st){const L=(n-1)*T,z=Math.max(L,H+S)/28,x0=((H-st-S)/R-1)*T,cx=Math.min(Math.max(x0,0),L);let d='M0 0';
+ for(let i=0;i<n;i++){d+=`V${-(i+1)*R}`;if(i<n-1)d+=`H${(i+1)*T}`}
+ return draw('نمای گسترده در خط مسیر، با خط سرگیر (cm)',`${-z*4} ${-H-S-z*3} ${L+z*8} ${H+S+z*6}`,`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${z/8}"/>`
+ +(cx>0?`<rect x="0" y="${-H}" width="${cx}" height="${st}" fill="#8886" stroke="currentColor" stroke-width="${z/12}"/>`:'')
+ +`<path d="M0 ${-R-S}L${L} ${-H-S}" stroke="#dc2626" stroke-width="${z/6}" stroke-dasharray="${z} ${z/2}" fill="none"/>`
+ +dim(L/2,-R-L/2*R/T,L/2,-R-L/2*R/T-S,'سرگیر '+f(S),z)+dim(-z*2,0,-z*2,-H,f(H),z))}
+let P={};try{P=JSON.parse(localStorage.pelleP||'{}')}catch(e){}
+let cur='',armed='';
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const store=()=>{try{localStorage.pelleP=JSON.stringify(P)}catch(e){}};
+function projects(msg=''){
+ if(tab!='h'){prj.innerHTML=`<div class="row"><input id="pn" placeholder="نام پروژه" value="${esc(cur)}"><button class="b" onclick="save()">ذخیره</button><button class="b q" onclick="report()">PDF</button></div><div>${msg}</div>`;return}
+ const keys=Object.keys(P);
+ prj.innerHTML=`<div class="row"><b>همهٔ پروژه‌ها (${f(keys.length)})</b><button class="b" onclick="newP()">پروژهٔ جدید</button></div>`
+ +(keys.length?keys.map((k,i)=>{const v=P[k];return`<div class="box" style="margin:10px 0 0"><h2>${esc(k)}</h2><div>پله: ارتفاع ${f(num(v.sH))}، عرض ${f(num(v.sW))} cm</div><div>پله‌گرد: ارتفاع ${f(num(v.pH))}، قطر ${f(num(v.pD))} cm</div><div class="row"><button class="b" onclick="openP(${i})">باز کردن</button><button class="b q" onclick="delP(${i})">${armed==k?'مطمئنید؟':'حذف'}</button></div></div>`}).join(''):'<p>هنوز پروژه‌ای ذخیره نشده است. با «پروژهٔ جدید» شروع کنید.</p>')}
+function newP(){cur='';for(const k in F)for(const [id,,v] of F[k])V[k+id]=Array.isArray(v)?v[0][0]:v;tab='s';show()}
+function save(){const k=pn.value.trim();if(!k)return projects('نام پروژه را بنویسید');cur=k;P[k]={...V};store();projects('ذخیره شد ✓')}
+function openP(i){cur=Object.keys(P)[i];Object.assign(V,P[cur]);try{localStorage.pelle=JSON.stringify(V)}catch(e){}tab='s';show();projects('باز شد ✓')}
+function delP(i){const k=Object.keys(P)[i];if(armed==k){delete P[k];armed='';store()}else armed=k;projects()}
+function report(){const name=pn.value.trim()||'بدون نام';
+ rep.innerHTML=`<h1>گزارش پله پاکزاد: ${esc(name)}</h1><p>${new Date().toLocaleDateString('fa-IR')}</p>`+[['s','پله',calcS],['p','پله‌گرد',calcP],['m','مصالح و هزینه',calcM]].map(([k,n,fn])=>`<h2>${n}</h2>`+box('ورودی‌ها',F[k].map(([id,l,v])=>[l,Array.isArray(v)?v.find(o=>o[0]==V[k+id])[1]:esc(String(V[k+id]||'خودکار'))]))+fn()).join('')+'<div class="box">نتایج برآوردی است و باید به تأیید مهندس محاسب برسد.</div>';
+ window.Android?Android.print(name):window.print()}
+const calc=()=>{if(tab=='h'){out.innerHTML='';return}out.innerHTML=({s:calcS,p:calcP,m:calcM})[tab]()+'<div class="box">نتایج برآوردی است. ضوابط را با آخرین مقررات ملی ساختمان تطبیق دهید؛ طراحی سازه و میلگرد باید به تأیید مهندس محاسب برسد. میلگرد پاگرد، خم، مهار و اتصالات لحاظ نشده است.</div>'};
+function show(){nav.innerHTML=[['h','پروژه‌ها'],['s','پله'],['p','پله‌گرد'],['m','مصالح']].map(([k,n])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';show()">${n}</button>`).join('');
+ form.hidden=tab=='h';form.innerHTML=(F[tab]||[]).map(([id,l,v])=>`<label>${l}${Array.isArray(v)?`<select data-k="${tab+id}">${v.map(([a,b])=>`<option value="${a}" ${V[tab+id]==a?'selected':''}>${b}</option>`).join('')}</select>`:`<input inputmode="decimal" data-k="${tab+id}" value="${V[tab+id]}">`}</label>`).join('');calc();projects()}
+form.oninput=e=>{V[e.target.dataset.k]=e.target.value;try{localStorage.pelle=JSON.stringify(V)}catch(x){}calc()};
+show();
+</script></body></html>
